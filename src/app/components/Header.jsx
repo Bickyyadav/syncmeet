@@ -11,7 +11,7 @@ import React, { useState } from 'react'
 const Header = () => {
     const { theme, setTheme } = useTheme()
     const { data: session } = useSession();
-    console.log("🚀 ~ Header ~ session:", session)
+
     const [open, setOpen] = useState(false)
 
 
@@ -28,7 +28,6 @@ const Header = () => {
     }
 
     const userPlaceHolder = session?.user?.name?.split(" ").map((name) => name[0]).join("")
-    console.log("🚀 ~ Header ~ userPlaceHolder:🟢🟢🟢🟢", userPlaceHolder)
 
     const handlelogout = async () => {
         await signOut({ callbackUrl: '/user-auth' })

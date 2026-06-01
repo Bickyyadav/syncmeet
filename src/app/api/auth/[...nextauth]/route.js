@@ -18,9 +18,7 @@ export const authOptions = {
     ],
     callbacks: {
         async jwt({ token, user, account }) {
-            console.log("🚀 ~ account:", account)
-            console.log("🚀 ~ user:", user)
-            console.log("🚀 ~ token:", token)
+
 
             if (user) {
                 token.id = user.id;
@@ -35,14 +33,13 @@ export const authOptions = {
             return token;
         },
         async session({ session, token }) {
-            console.log("🚀 ~ session callback token:", token)
+           
             session.user.id = token.id;
             session.user.accessToken = token.accessToken;
             session.user.idToken = token.idToken;
             session.user.scope = token.scope;
             session.user.tokenType = token.tokenType;
 
-            console.log("🚀 ~ session callback session:", session)
             return session
         },
         async signIn({ user, account, profile }) {

@@ -4,7 +4,10 @@ import { useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { useParams, useRouter } from 'next/navigation';
 import React, { useEffect, useRef, useState } from 'react'
-import ZegoUIKitPrebuilt from "@zegocloud/zego-uikit-prebuilt";
+import { toast } from 'react-toastify';
+
+import { ZegoUIKitPrebuilt } from "@zegocloud/zego-uikit-prebuilt";
+
 
 
 const page = () => {
@@ -17,12 +20,16 @@ const page = () => {
   const [isInMeeting, setIsInMeeting] = useState(false);
 
   useEffect(() => {
+    if (status === 'unauthenticated') {
+      toast.error('First sign in and then join meeting');
+      router.push('/user-auth');
+    }
     if (status === 'authenticated' && session?.user?.name && containerRef.current) {
       joinMeeting(containerRef.current)
-    } else {
-      console.log('session is not authenticate .please login before use')
     }
-  }, [status, session])
+  }, [status, session, router])
+
+
 
 
   useEffect(() => {
@@ -47,21 +54,24 @@ const page = () => {
   // generate Kit Token
   const joinMeeting = async (element) => {
     const appID = Number(process.env.NEXT_PUBLIC_ZEGO_APP_ID);
-    console.log("🚀 ~ joinMeeting ~ appID:", appID)
     const serverSecret = process.env.NEXT_PUBLIC_ZEGO_SERVER_SECRET;
-    console.log("🚀 ~ joinMeeting ~ serverSecret:", serverSecret)
     if (!appID || !serverSecret) {
       console.error("ZEGO_APP_ID or ZEGO_SERVER_SECRET is not defined");
       return;
     }
-    const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(appID, serverSecret, roomID, session?.user?.id || Date.now().toString());
-    console.log("🚀 ~🤷‍♀️🤷‍♀️🤷‍♀️🤷‍♀️🤷‍♀️ joinMeeting ~ kitToken:", kitToken)
-
+    const userID = session?.user?.id || Date.now().toString();
+    const userName = session?.user?.name || "Guest";
+    const kitToken = ZegoUIKitPrebuilt.generateKitTokenForTest(appID, serverSecret, roomID, userID, userName);
 
 
     // Create instance object from Kit Token.
     const zegoInstance = ZegoUIKitPrebuilt.create(kitToken);
+    if (!zegoInstance) {
+      console.error("Failed to create ZegoUIKitPrebuilt instance");
+      return;
+    }
     setZp(zegoInstance)
+
     // start the call
     zegoInstance.joinRoom({
       container: element,
@@ -89,7 +99,7 @@ const page = () => {
 
     });
   };
-  console.log("🚀 ~ joinMeeting ~ joinMeeting:", joinMeeting)
+
 
   return (
     <div className="flex flex-col min-h-screen bg-gray-100 dark:bg-gray-900">

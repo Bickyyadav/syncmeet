@@ -15,7 +15,7 @@ const MeetingAction = () => {
     const [isLoading, setIsLoading] = useState()
     const [isDialogOpen, setIsDialogOpen] = useState(false)
     const [baseUrl, setBaseUrl] = useState("")
-    console.log("🚀🐈🐈 ~ MeetingAction ~ baseUrl:", baseUrl)
+   
     const router = useRouter()
     const [generatedMeetingUrl, setGeneratedMeetingUrl] = useState("")
     const [meetingLink, setMeetingLink] = useState("")
